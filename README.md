@@ -1,6 +1,6 @@
 # 🔇 Ads Pistolwhip'd
 
-&nbsp;&nbsp;![Android](https://img.shields.io/badge/platform-Android-3DDC84?logo=android&logoColor=white)&nbsp;&nbsp;![Phase](https://img.shields.io/badge/phase-1-blue)&nbsp;&nbsp;![Build](https://github.com/pistolwhip-justin/Ads-Pistolwhip-d/actions/workflows/release-1.0.0.yml/badge.svg)
+&nbsp;&nbsp;![Android](https://img.shields.io/badge/platform-Android-3DDC84?logo=android&logoColor=white)&nbsp;&nbsp;![Phase](https://img.shields.io/badge/phase-1-blue)&nbsp;&nbsp;![CI](https://github.com/pistolwhip-justin/Ads-Pistolwhip-d/actions/workflows/verify.yml/badge.svg)
 
 A tiny Android utility that mutes media advertisements automatically. No dashboard, no settings maze, and no extra controls to babysit — just a Quick Settings Tile.
 
@@ -17,30 +17,39 @@ When no active playing session matches, the previous media volume is restored. T
 
 ## ⚙️ Install and enable
 
-1. Install the APK from the [latest GitHub Release](https://github.com/pistolwhip-justin/Ads-Pistolwhip-d/releases).
+1. Install the APK from a GitHub Release.
 2. Add **Mute Ads** to Android Quick Settings (edit the tile layout).
-3. Tap the tile once. If notification access has not been granted, Android opens its system **Notification access** page.
-4. Enable **Ads Pistolwhip'd** there, return to Quick Settings, and tap the tile to turn monitoring on.
+3. Tap the tile. If Notification access is missing, the tile opens Android's **Notification access** special-access screen.
+4. Enable **Ads Pistolwhip'd** in that screen, return to Quick Settings, and tap the tile again to enable monitoring.
 5. Tap the tile again to turn monitoring off.
 
-Android's Notification access is a broad system permission that can expose notification content to a listener. This app uses the listener connection to obtain active media sessions and refresh session state; its implementation does not inspect notification text, store notifications, or forward them.
+Notification access is **not** listed under the app's ordinary Settings > Apps > Permissions page. It is a separate special-access setting. The app uses the listener connection to obtain active media sessions and refresh session state; it does not inspect notification text, store notifications, or forward them.
 
-## 📦 Latest test release
+## 🚧 Current test status
 
-[Ads Pistolwhip'd 1.0.0 — GitHub Release](https://github.com/pistolwhip-justin/Ads-Pistolwhip-d/releases/tag/v1.0.0) · [Direct APK download](https://github.com/pistolwhip-justin/Ads-Pistolwhip-d/releases/download/v1.0.0/Ads-Pistolwhipd-1.0.0-debug.apk)
+The original **1.0.0 test release has a confirmed Android 14+ defect**: its tile attempts to open Notification access settings through an Android API overload that Android 14 and newer reject. This prevented the permission handoff, which in turn prevented media-session monitoring. Do not treat 1.0.0 as an accepted Phase 1 build.
 
-CI verified that the JVM unit tests passed, the debug APK assembled, and the release tag points to the exact source commit used for the build. The APK is debug-signed for sideloaded testing.
+A code correction is now committed on `main`:
+- Uses the required `PendingIntent` overload on Android 14+.
+- Uses the platform NotificationManager access check on API 27+, retaining a fallback for API 26.
+- Keeps the tile inactive when Notification access is missing and exposes the access requirement in the tile subtitle.
+- Adds JVM tests for tile enabled/access state combinations.
 
-## 🧪 Phase 1 status
+The correction is **not yet accepted or released**. Build/unit-test CI and Android persona testing must pass first. The mobile persona test repository is [mobile-agent-testers-Pistolwhip'd](https://github.com/pistolwhip-justin/mobile-agent-testers-Pistolwhip-d). Its workflow is present, but its current public-key file still matches the upstream template key and its Actions history has no test runs; the tester setup is therefore not ready to produce decryptable evidence.
 
-Implemented in Phase 1:
-- Quick Settings Tile enable/disable.
-- Notification-listener-backed active media-session monitoring.
-- Advertisement detection by duration and metadata value.
-- Temporary system media-stream mute and restoration.
-- Automated unit tests for advertisement matching.
+Track the repair and acceptance evidence in [issue #1](https://github.com/pistolwhip-justin/Ads-Pistolwhip-d/issues/1).
 
-Still requiring physical-device verification: installation, Samsung One UI tile behavior, real player metadata coverage, and volume restoration across process/device lifecycle events. CI success does not prove these device behaviors.
+## 🧪 Phase 1 acceptance
+
+A replacement APK is not ready for user testing until all of the following are complete:
+
+- JVM unit tests pass and the debug APK assembles from the committed revision.
+- Android persona tests exercise permission onboarding, tile enable/disable state, and the app's system-level flow; reports and screenshots are reviewed.
+- Confirmed findings are documented and tracked as GitHub issues; fixes are implemented in a subsequent version and the relevant tests are rerun.
+- The exact release tag, APK asset, checksum, and source commit are verified.
+- Physical-device checks cover installation, Samsung One UI tile behavior, Notification access grant, representative player metadata, mute/restore, and disable/restore.
+
+CI and emulator/persona results do not replace physical Samsung device verification. No replacement APK has been published for this repair yet.
 
 ## 🏗️ Build and test
 
@@ -48,7 +57,7 @@ The repository uses the Gradle 9.6.0 Wrapper, Android Gradle Plugin 9.4.0, JDK 1
 
     ./gradlew testDebugUnitTest assembleDebug
 
-The versioned GitHub Actions workflow builds and tests the committed source before publishing the debug-signed APK to the matching GitHub Release. Debug signing is for sideloaded testing only; this is not a production/Play Store release.
+The `.github/workflows/verify.yml` workflow runs unit tests and assembles a debug APK on pushes and pull requests. Versioned APK releases use a separate dedicated workflow and are published only after the phase acceptance gates pass.
 
 ## 📂 Repository structure
 
@@ -58,9 +67,12 @@ The versioned GitHub Actions workflow builds and tests the committed source befo
         AdMuteTileService.java
         AdvertisementDetector.java
         NotificationAccess.java
+        TileState.java
       src/test/java/com/pistolwhip/ads/
         AdvertisementDetectorTest.java
+        TileStateTest.java
     .github/workflows/
+      verify.yml
       release-1.0.0.yml
     docs/
       PHASE_1.md
@@ -71,7 +83,7 @@ The versioned GitHub Actions workflow builds and tests the committed source befo
 - The system exposes a shared media-volume stream; concurrent media is muted too.
 - The duration rule deliberately treats every known duration under 61 seconds as an advertisement, which can include short legitimate clips or songs.
 - Detection depends on the player publishing a media session and useful metadata. Apps that omit sessions or metadata cannot be reliably classified.
-- A device restart, vendor-specific background policy, or player-specific session behavior must be validated on the target phone.
+- Device restart, vendor background policy, and player-specific session behavior require target-device verification.
 
 ## 🙌 Upstream and licensing
 
