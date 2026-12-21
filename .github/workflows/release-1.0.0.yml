@@ -42,14 +42,15 @@ jobs:
           TAG="v1.0.0"
           ASSET="Ads-Pistolwhipd-1.0.0-debug.apk"
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            RELEASE_JSON="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets)"
+            RELEASE_JSON="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets,body)"
             if ! echo "$RELEASE_JSON" | jq -e --arg asset "$ASSET" '.assets[] | select(.name == $asset)' >/dev/null; then
               echo "Release $TAG exists but is missing its expected asset; refusing to modify it."
               exit 1
             fi
             RELEASE_COMMIT="$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)"
-            if [ "$RELEASE_COMMIT" != "$GITHUB_SHA" ]; then
-              echo "Release $TAG points to $RELEASE_COMMIT, not this source commit $GITHUB_SHA."
+            RECORDED_COMMIT="$(echo "$RELEASE_JSON" | jq -r '.body | capture("Source commit: (?<sha>[0-9a-f]{40})").sha')"
+            if [ "$RELEASE_COMMIT" != "$RECORDED_COMMIT" ]; then
+              echo "Existing release tag does not match its recorded source commit; refusing to modify it."
               exit 1
             fi
             echo "exists=true" >> "$GITHUB_OUTPUT"
@@ -80,7 +81,7 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "Ads Pistolwhip'd 1.0.0" \
-            --notes "Phase 1 test release. Includes the Quick Settings mute toggle, media-session advertisement detection, and shared media-stream mute/restore behavior. Debug-signed sideloading APK; not a production release. Physical-device verification remains required."
+            --notes "Phase 1 test release. Includes the Quick Settings mute toggle, media-session advertisement detection, and shared media-stream mute/restore behavior. Debug-signed sideloading APK; not a production release. Physical-device verification remains required. Source commit: $GITHUB_SHA"
 
       - name: Verify release tag resolves to build commit
         if: steps.release_guard.outputs.exists != 'true'

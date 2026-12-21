@@ -11,7 +11,6 @@ import android.media.session.MediaController;
 import android.media.session.MediaSessionManager;
 import android.media.session.PlaybackState;
 import android.os.Build;
-import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.service.notification.NotificationListenerService;
@@ -201,10 +200,10 @@ public class AdMuteListenerService extends NotificationListenerService {
             long duration = metadata.containsKey(MediaMetadata.METADATA_KEY_DURATION)
                     ? metadata.getLong(MediaMetadata.METADATA_KEY_DURATION) : -1L;
             List<Object> values = new ArrayList<>();
-            Bundle bundle = metadata.getBundle();
-            if (bundle != null) {
-                for (String key : bundle.keySet()) {
-                    values.add(bundle.get(key));
+            for (String key : metadata.keySet()) {
+                CharSequence value = metadata.getText(key);
+                if (value != null) {
+                    values.add(value);
                 }
             }
             if (AdvertisementDetector.isAdvertisement(duration, values)) {
