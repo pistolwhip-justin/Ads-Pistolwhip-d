@@ -38,9 +38,9 @@ Not yet verified in CI/release: physical-device installation, Samsung One UI til
 
 ## 🏗️ Build and test
 
-The repository uses Android Gradle Plugin 9.4.0, Gradle 9.6.0, JDK 17, and Android SDK 36.
+The repository uses the Gradle 9.6.0 Wrapper, Android Gradle Plugin 9.4.0, JDK 17, and Android SDK 36.
 
-    gradle testDebugUnitTest assembleDebug
+    ./gradlew testDebugUnitTest assembleDebug
 
 The versioned GitHub Actions workflow builds and tests the committed source before publishing the debug-signed APK to the matching GitHub Release. Debug signing is for sideloaded testing only; this is not a production/Play Store release.
 

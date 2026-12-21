@@ -31,10 +31,8 @@ jobs:
           sdkmanager --licenses
           sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
-      - name: Set up pinned Gradle
+      - name: Set up Gradle Wrapper caching
         uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '9.6.0'
 
       - name: Guard immutable release
         id: release_guard
@@ -62,7 +60,7 @@ jobs:
 
       - name: Run unit tests and assemble debug APK
         if: steps.release_guard.outputs.exists != 'true'
-        run: gradle --no-daemon clean testDebugUnitTest assembleDebug
+        run: ./gradlew --no-daemon clean testDebugUnitTest assembleDebug
 
       - name: Prepare release APK
         if: steps.release_guard.outputs.exists != 'true'
