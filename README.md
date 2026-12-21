@@ -9,7 +9,7 @@ A tiny Android utility that mutes media advertisements automatically. No dashboa
 When enabled, the app monitors active Android media sessions. If a session is playing and its metadata matches either rule below, the device's **media volume** is temporarily muted:
 
 - The media duration is known and is **less than 61 seconds**.
-- Any string metadata value is exactly **Advertisement** (case-insensitive; surrounding whitespace is ignored).
+- Any textual metadata value **contains the word Advertisement** (case-insensitive). The marker can appear within a longer value, such as `Jerry • Advertisement • 2 of 3`.
 
 When no active playing session matches, the previous media volume is restored. Turning the tile off also restores volume if the app muted it.
 
@@ -27,22 +27,22 @@ Notification access is **not** listed under the app's ordinary Settings > Apps >
 
 ## 🧪 Testing and current status
 
-The original **1.0.0 test release has a confirmed Android 14+ defect**: its tile attempted to open Notification access settings through an API overload that Android 14 and newer reject. Do not use 1.0.0 as the corrected test build.
+Version **1.0.2** addresses the Spotify composite-metadata case reported during testing of 1.0.1. The metadata detector now treats any textual metadata value containing `Advertisement` as a match, regardless of case. This includes values such as `Jerry • Advertisement • 2 of 3`.
 
-The repair committed to `main`:
+The 1.0.2 change is intentionally narrow:
+- Preserves the existing under-61-second duration rule.
+- Changes only the metadata marker comparison from exact equality to case-insensitive substring matching.
+- Does not change playback-state handling.
+- Does not change behavior when metadata is empty or unavailable.
+- Adds two detector regression tests for composite and case-insensitive substring values.
 
-- Uses `TileService.startActivityAndCollapse(PendingIntent)` on Android 14+.
-- Uses `NotificationManager.isNotificationListenerAccessGranted(ComponentName)` on API 27+, retaining a compatible fallback for API 26.
-- Separates the tile's three possible click actions (request access, enable, disable) into a tested decision rule.
-- Keeps the tile inactive when Notification access is missing.
-- Adds explicit state descriptions and content descriptions for accessibility.
-- Includes 15 JVM unit tests covering ad detection, permission-aware tile state, and tile click decisions.
+The prior 1.0.1 release corrected the Android 14+ Notification access handoff and permission-aware Quick Settings tile state/actions.
 
 **Project testing decision:** Android persona testing is not part of this project's development or release gate. Development proceeds using JVM unit/regression tests, GitHub Actions build verification, and hands-on testing by the user after installing each test APK on their Samsung Galaxy A17. User-reported findings are recorded as GitHub issues, fixed in a subsequent version, and regression-tested where practical.
 
-The latest recorded CI verification run [50708746574](https://github.com/pistolwhip-justin/Ads-Pistolwhip-d/actions/runs/50708746574) passed for commit `e60725e975cf83dcb0b188d2db3e3e659390a3c1`: unit tests, debug APK assembly, and APK-output check succeeded. This does not establish physical-device behavior.
+The current detector suite contains 9 tests; the complete project suite contains 17 JVM unit tests (9 detector, 4 tile-state, and 4 tile-action tests). CI build success does not establish physical-device behavior.
 
-Track the permission-handoff repair in [issue #1](https://github.com/pistolwhip-justin/Ads-Pistolwhip-d/issues/1).
+Track the original permission-handoff repair in [issue #1](https://github.com/pistolwhip-justin/Ads-Pistolwhip-d/issues/1) and the Spotify composite-metadata finding in [issue #2](https://github.com/pistolwhip-justin/Ads-Pistolwhip-d/issues/2).
 
 ## 📱 Phone testing checklist
 
@@ -52,10 +52,11 @@ After installing a test APK on the Samsung Galaxy A17:
 2. Tap it without Notification access and confirm Android's Notification access screen opens.
 3. Grant access, return to Quick Settings, and tap **Mute Ads** again.
 4. Confirm the tile visibly enters its enabled state.
-5. Play a representative media item and test advertisement detection/muting.
-6. Confirm media volume restores when the advertisement ends or monitoring is disabled.
-7. Check whether unrelated simultaneous media is also muted, as expected from Android's shared media stream.
-8. Report the exact step and observed result, including player/app and Android behavior.
+5. Play Spotify and confirm an ad with a composite metadata title containing **Advertisement** is muted.
+6. Confirm ordinary tracks without the marker continue playing normally, subject to the existing duration rule.
+7. Confirm media volume restores when the advertisement ends or monitoring is disabled.
+8. Check whether unrelated simultaneous media is also muted, as expected from Android's shared media stream.
+9. Report the exact step and observed result, including player/app and Android behavior.
 
 These checks are user-performed physical-device validation. Until reported, the corresponding behavior remains unverified.
 
@@ -85,6 +86,7 @@ The `.github/workflows/verify.yml` workflow runs unit tests and assembles a debu
       verify.yml
       release-1.0.0.yml
       release-1.0.1.yml
+      release-1.0.2.yml
     docs/
       PHASE_1.md
 
@@ -102,4 +104,4 @@ This repository is developed as an independent Android utility. No upstream proj
 
 ---
 
-Last updated: 2026-12-21
+Last updated: 2026-12-20
