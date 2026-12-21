@@ -35,7 +35,9 @@ The 1.0.0 test APK failed on the user's Samsung Galaxy A17 running Android 17:
 - Tile state did not visibly change.
 - Ads were not muted.
 
-The code inspection identified the unsupported Intent overload as the root cause. The permission handoff fix, platform access check, tile state rule, and corresponding JVM state tests have been committed to `main`. These changes remain unaccepted until CI and persona testing complete; the original 1.0.0 release is immutable and is not replaced.
+The code inspection identified the unsupported Intent overload as the root cause. The permission handoff fix, platform access check, tile state rule, and corresponding JVM state tests have been committed to `main`.
+
+**CI verification:** [Run 50707115175](https://github.com/pistolwhip-justin/Ads-Pistolwhip-d/actions/runs/50707115175) completed successfully for commit `f19d992718f936a5ea58d10462c65b44e3d6a642`. The JVM unit-test task, debug APK assembly, and APK-output check all passed. This does not establish persona or physical-device acceptance.
 
 Tracking issue: https://github.com/pistolwhip-justin/Ads-Pistolwhip-d/issues/1
 
@@ -51,7 +53,7 @@ Tracking issue: https://github.com/pistolwhip-justin/Ads-Pistolwhip-d/issues/1
 
 ## Current tester infrastructure readiness
 
-The user's dedicated tester repository exists and contains the upstream agent workflow. However, the committed `results_public.pem` is still the upstream template public key, and its Actions history currently contains no runs. The tester setup has not yet been completed; no persona evidence exists for this app. Do not bypass this gate or present a replacement APK as accepted until the tester repository is configured and a run's evidence is collected and reviewed.
+The user's dedicated tester repository exists and contains the upstream agent workflow. However, the committed `results_public.pem` is still the upstream template public key, and its Actions history currently contains no runs. The tester setup has not yet been completed; no persona evidence exists for this app. A project-specific test brief and setup guide have been added to that repository. Do not bypass this gate or present a replacement APK as accepted until the tester repository is configured and a run's evidence is collected and reviewed.
 
 ## Known risks / unverified behavior
 
