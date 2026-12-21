@@ -44,7 +44,7 @@ The code now includes 15 JVM unit tests:
 - 4 permission-aware tile state cases.
 - 4 tile click decision cases.
 
-The latest code and documentation are committed to `main`; the latest CI run is pending. This does not establish persona or physical-device acceptance.
+**CI verification passed:** [Run 50708593802](https://github.com/pistolwhip-justin/Ads-Pistolwhip-d/actions/runs/50708593802) completed successfully for commit `d01ce1be98adf06761989addbc0cce2abd256024`. The JVM unit-test task, debug APK assembly, and APK-output check all passed. This does not establish persona or physical-device acceptance.
 
 Tracking issue: https://github.com/pistolwhip-justin/Ads-Pistolwhip-d/issues/1
 
@@ -60,7 +60,7 @@ Tracking issue: https://github.com/pistolwhip-justin/Ads-Pistolwhip-d/issues/1
 
 ## Current tester infrastructure readiness
 
-The user's dedicated tester repository exists and contains the upstream agent workflow. However, the committed `results_public.pem` is still the upstream template public key, and its Actions history currently contains no test runs. The tester setup has not yet been completed; no persona evidence exists for this app. A project-specific test brief and setup guide have been added there. Do not bypass this gate or present a replacement APK as accepted until the tester repository is configured and a run's evidence is collected and reviewed.
+The user's dedicated tester repository exists and contains the upstream agent workflow. However, the committed `results_public.pem` is still the upstream template public key, and its Actions history currently contains no test runs. The tester setup has not yet been completed; no persona evidence exists for this app. A project-specific test brief and setup guide have been added to that repository. Do not bypass this gate or present a replacement APK as accepted until the tester repository is configured and a run's evidence is collected and reviewed.
 
 ## Known risks / unverified behavior
 
