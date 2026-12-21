@@ -19,8 +19,13 @@ public class AdMuteTileService extends TileService {
     public void onClick() {
         super.onClick();
 
-        if (!NotificationAccess.isGranted(this)) {
-            // A revoked grant must never leave the UI or stored preference enabled.
+        TileAction action = TileAction.fromState(
+                NotificationAccess.isGranted(this),
+                AdMutePreferences.isEnabled(this)
+        );
+
+        if (action == TileAction.REQUEST_NOTIFICATION_ACCESS) {
+            // Do not persist an enabled state until Android grants special access.
             AdMutePreferences.setEnabled(this, false);
             notifyConfigurationChanged();
             updateTile();
@@ -28,8 +33,7 @@ public class AdMuteTileService extends TileService {
             return;
         }
 
-        boolean enabled = !AdMutePreferences.isEnabled(this);
-        AdMutePreferences.setEnabled(this, enabled);
+        AdMutePreferences.setEnabled(this, action == TileAction.ENABLE_MONITORING);
         notifyConfigurationChanged();
         updateTile();
     }
@@ -56,7 +60,7 @@ public class AdMuteTileService extends TileService {
             } else {
                 startActivityAndCollapse(settingsIntent);
             }
-        } catch (ActivityNotFoundException | SecurityException exception) {
+        } catch (ActivityNotFoundException | SecurityException | IllegalStateException exception) {
             openGeneralSettings();
         }
     }
@@ -90,11 +94,21 @@ public class AdMuteTileService extends TileService {
         );
         tile.setState(enabled ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
         tile.setLabel(getString(R.string.tile_label));
+
+        int subtitleId = accessGranted
+                ? (enabled ? R.string.tile_state_enabled : R.string.tile_state_disabled)
+                : R.string.tile_state_access_required;
+        int descriptionId = accessGranted
+                ? (enabled ? R.string.tile_description_enabled : R.string.tile_description_disabled)
+                : R.string.tile_description_access_required;
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            tile.setSubtitle(accessGranted
-                    ? (enabled ? "Enabled" : "Disabled")
-                    : "Notification access required");
+            tile.setSubtitle(getString(subtitleId));
         }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            tile.setStateDescription(getString(subtitleId));
+        }
+        tile.setContentDescription(getString(descriptionId));
         tile.updateTile();
     }
 }
