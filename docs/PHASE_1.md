@@ -17,9 +17,9 @@ For Android 14/API 34 and newer, `TileService.startActivityAndCollapse(PendingIn
 
 ## Technical decisions
 
-- Package: com.pistolwhip.ads.
-- System-visible app name: Ads Pistolwhip'd.
-- Tile label: Mute Ads.
+- Package: `com.pistolwhip.ads`.
+- System-visible app name: `Ads Pistolwhip'd`.
+- Tile label: `Mute Ads`.
 - Minimum SDK: 26; compile/target SDK: 36.
 - Java implementation to keep the Phase 1 dependency surface small.
 - Media session callbacks reevaluate metadata and playback-state changes.
@@ -32,35 +32,36 @@ For Android 14/API 34 and newer, `TileService.startActivityAndCollapse(PendingIn
 
 ## Reported failure and correction
 
-The 1.0.0 test APK failed on the user's Samsung Galaxy A17 running Android 17:
+The 1.0.0 test APK failed on the user's Samsung Galaxy A17 (Android 17):
 - Tile tap did not open Notification access settings.
 - Tile state did not visibly change.
-- Ads were not muted.
+- Advertisement playback was not muted.
 
-The code inspection identified the unsupported Intent overload as the confirmed root cause of the failed permission handoff. The repair uses the PendingIntent overload on API 34+, the platform access check on API 27+, and the tested permission-aware tile action/state rules.
+The confirmed code-level cause was use of the unsupported `startActivityAndCollapse(Intent)` overload on Android 14+. The repair uses the `PendingIntent` overload on API 34+, the platform access check on API 27+, and tested permission-aware tile action/state rules.
 
-The code now includes 15 JVM unit tests:
+The code includes 15 JVM unit tests:
 - 7 advertisement detector cases.
 - 4 permission-aware tile state cases.
 - 4 tile click decision cases.
 
-**CI verification passed:** [Run 50708593802](https://github.com/pistolwhip-justin/Ads-Pistolwhip-d/actions/runs/50708593802) completed successfully for commit `d01ce1be98adf06761989addbc0cce2abd256024`. The JVM unit-test task, debug APK assembly, and APK-output check all passed. This does not establish persona or physical-device acceptance.
+## Project testing decision — no persona testing
 
-Tracking issue: https://github.com/pistolwhip-justin/Ads-Pistolwhip-d/issues/1
+The user explicitly removed mobile-agent persona testing from Ads Pistolwhip'd's required development and release process. This supersedes the earlier project-specific persona gate.
 
-## Phase 1 acceptance gate
+Do not configure or run the mobile-agent-testers workflow for this app, and do not block an APK on persona infrastructure, keys, reports, or setup. The separate persona-testing repository remains independent and is not a dependency of this project.
 
-1. CI runs the JVM unit test suite and assembles the debug APK from the exact committed revision.
-2. Android persona tests run through the configured [mobile-agent-testers-Pistolwhip'd](https://github.com/pistolwhip-justin/mobile-agent-testers-Pistolwhip-d) workflow, including permission onboarding, Quick Settings interaction, enabled/disabled states, and error paths.
-3. Persona reports, screenshots, and traces are reviewed. Agent findings remain unverified until reproduced or otherwise confirmed.
-4. Confirmed issues are documented and tracked in GitHub. Fixes are implemented in a new version, with relevant unit and persona tests rerun before the next APK is presented.
-5. APK is published to an immutable versioned GitHub Release only after the automated and persona gates pass; tag/source commit, asset, and checksum are verified.
-6. Physical-device checks cover installation, Samsung One UI tile addition/toggle, Notification access grant, representative player metadata, mute/restore, and disable/restore. CI/persona success does not replace these device checks.
-7. README accurately reports what CI and persona tests verified and what remains device-only.
+## Phase 1 test and acceptance workflow
 
-## Current tester infrastructure readiness
+1. Implement the focused correction in the existing repository.
+2. Run the JVM unit tests and regression tests.
+3. Run GitHub Actions to build the APK from the exact committed source.
+4. If automated checks pass, publish a new immutable versioned GitHub Release and provide the actual APK attachment, exact direct asset URL, Release page, and checksum.
+5. The user installs the APK on the Samsung Galaxy A17 and exercises the phone-testing checklist in the README.
+6. Record user-reported failures as GitHub issues with the observed device/app context.
+7. Reproduce or characterize each issue, implement a focused fix in a subsequent patch version, add regression tests where practical, rerun automated checks, and provide the next test APK.
+8. Keep physical-device status explicit: user-reported checks are verified only to the extent reported; anything not exercised remains unverified.
 
-The user's dedicated tester repository exists and contains the upstream agent workflow. However, the committed `results_public.pem` is still the upstream template public key, and its Actions history currently contains no test runs. The tester setup has not yet been completed; no persona evidence exists for this app. A project-specific test brief and setup guide have been added to that repository. Do not bypass this gate or present a replacement APK as accepted until the tester repository is configured and a run's evidence is collected and reviewed.
+A successful CI build establishes only that the source compiled and the automated tests passed. It does not prove the tile or muting behavior on the phone.
 
 ## Known risks / unverified behavior
 
@@ -68,4 +69,4 @@ The user's dedicated tester repository exists and contains the upstream agent wo
 - Android/vendor lifecycle policies may affect listener reconnection and session callbacks.
 - Media volume is global to the Android media stream; concurrent playback is affected.
 - Volume-key changes during an active ad may be overridden while the ad remains classified; the captured pre-ad volume is restored when detection ends.
-- No physical device is attached to CI. A green build is not proof of device behavior.
+- No physical device is attached to CI. Physical-device behavior must be tested after installation.
