@@ -2,4 +2,10 @@
 <resources>
     <string name="app_name">Ads Pistolwhip\'d</string>
     <string name="tile_label">Mute Ads</string>
+    <string name="tile_state_enabled">Enabled</string>
+    <string name="tile_state_disabled">Disabled</string>
+    <string name="tile_state_access_required">Notification access required</string>
+    <string name="tile_description_enabled">Advertisement muting is enabled</string>
+    <string name="tile_description_disabled">Advertisement muting is disabled</string>
+    <string name="tile_description_access_required">Open Notification access settings to enable advertisement muting</string>
 </resources>
