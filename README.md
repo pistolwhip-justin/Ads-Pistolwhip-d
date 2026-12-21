@@ -25,11 +25,12 @@ When no active playing session matches, the previous media volume is restored. T
 
 Notification access is **not** listed under the app's ordinary Settings > Apps > Permissions page. It is a separate special-access setting. The app uses the listener connection to obtain active media sessions and refresh session state; it does not inspect notification text, store notifications, or forward them.
 
-## 🚧 Current test status
+## 🧪 Testing and current status
 
-The original **1.0.0 test release has a confirmed Android 14+ defect**: its tile attempted to open Notification access settings through an API overload that Android 14 and newer reject. This prevented the permission handoff, which in turn prevented media-session monitoring. Do not treat 1.0.0 as an accepted Phase 1 build.
+The original **1.0.0 test release has a confirmed Android 14+ defect**: its tile attempted to open Notification access settings through an API overload that Android 14 and newer reject. Do not use 1.0.0 as the corrected test build.
 
-The repair now committed to `main`:
+The repair committed to `main`:
+
 - Uses `TileService.startActivityAndCollapse(PendingIntent)` on Android 14+.
 - Uses `NotificationManager.isNotificationListenerAccessGranted(ComponentName)` on API 27+, retaining a compatible fallback for API 26.
 - Separates the tile's three possible click actions (request access, enable, disable) into a tested decision rule.
@@ -37,23 +38,26 @@ The repair now committed to `main`:
 - Adds explicit state descriptions and content descriptions for accessibility.
 - Includes 15 JVM unit tests covering ad detection, permission-aware tile state, and tile click decisions.
 
-**Build and unit tests passed.** GitHub Actions [verification run 50708593802](https://github.com/pistolwhip-justin/Ads-Pistolwhip-d/actions/runs/50708593802) completed successfully for commit `d01ce1be98adf06761989addbc0cce2abd256024`. The JVM unit-test task passed, the debug APK assembled, and the APK output check passed.
+**Project testing decision:** Android persona testing is not part of this project's development or release gate. Development proceeds using JVM unit/regression tests, GitHub Actions build verification, and hands-on testing by the user after installing each test APK on their Samsung Galaxy A17. User-reported findings are recorded as GitHub issues, fixed in a subsequent version, and regression-tested where practical.
 
-The correction is **not yet accepted or released**. Android persona testing must pass first. The mobile persona test repository is [mobile-agent-testers-Pistolwhip'd](https://github.com/pistolwhip-justin/mobile-agent-testers-Pistolwhip-d). Its workflow is present, but its current public-key file still matches the upstream template key and its Actions history has no test runs; the tester setup is therefore not ready to produce decryptable evidence.
+The latest recorded CI verification run [50708746574](https://github.com/pistolwhip-justin/Ads-Pistolwhip-d/actions/runs/50708746574) passed for commit `e60725e975cf83dcb0b188d2db3e3e659390a3c1`: unit tests, debug APK assembly, and APK-output check succeeded. This does not establish physical-device behavior.
 
-Track the repair and acceptance evidence in [issue #1](https://github.com/pistolwhip-justin/Ads-Pistolwhip-d/issues/1).
+Track the permission-handoff repair in [issue #1](https://github.com/pistolwhip-justin/Ads-Pistolwhip-d/issues/1).
 
-## 🧪 Phase 1 acceptance
+## 📱 Phone testing checklist
 
-A replacement APK is not ready for user testing until all of the following are complete:
+After installing a test APK on the Samsung Galaxy A17:
 
-- JVM unit tests pass and the debug APK assembles from the exact committed revision.
-- Android persona tests exercise permission onboarding, tile enable/disable state, and the app's system-level flow; reports and screenshots are reviewed.
-- Confirmed findings are documented and tracked as GitHub issues; fixes are implemented in a subsequent version and the relevant tests are rerun.
-- The exact release tag, APK asset, checksum, and source commit are verified.
-- Physical-device checks cover installation, Samsung One UI tile behavior, Notification access grant, representative player metadata, mute/restore, and disable/restore.
+1. Add **Mute Ads** to Quick Settings.
+2. Tap it without Notification access and confirm Android's Notification access screen opens.
+3. Grant access, return to Quick Settings, and tap **Mute Ads** again.
+4. Confirm the tile visibly enters its enabled state.
+5. Play a representative media item and test advertisement detection/muting.
+6. Confirm media volume restores when the advertisement ends or monitoring is disabled.
+7. Check whether unrelated simultaneous media is also muted, as expected from Android's shared media stream.
+8. Report the exact step and observed result, including player/app and Android behavior.
 
-CI and emulator/persona results do not replace physical Samsung device verification. No replacement APK has been published for this repair.
+These checks are user-performed physical-device validation. Until reported, the corresponding behavior remains unverified.
 
 ## 🏗️ Build and test
 
@@ -61,7 +65,7 @@ The repository uses the Gradle 9.6.0 Wrapper, Android Gradle Plugin 9.4.0, JDK 1
 
     ./gradlew testDebugUnitTest assembleDebug
 
-The `.github/workflows/verify.yml` workflow runs unit tests and assembles a debug APK on pushes and pull requests. Versioned APK releases use a separate dedicated workflow and are published only after the phase acceptance gates pass.
+The `.github/workflows/verify.yml` workflow runs unit tests and assembles a debug APK on pushes and pull requests. Each testable APK is published through its own immutable, versioned GitHub Release workflow after automated checks pass. Persona testing is not required.
 
 ## 📂 Repository structure
 
@@ -80,6 +84,7 @@ The `.github/workflows/verify.yml` workflow runs unit tests and assembles a debu
     .github/workflows/
       verify.yml
       release-1.0.0.yml
+      release-1.0.1.yml
     docs/
       PHASE_1.md
 
@@ -97,4 +102,4 @@ This repository is developed as an independent Android utility. No upstream proj
 
 ---
 
-Last updated: 2026-12-20
+Last updated: 2026-12-21
