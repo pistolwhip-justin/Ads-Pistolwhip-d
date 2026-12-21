@@ -1,0 +1,114 @@
+name: Release 1.0.1
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ads-pistolwhipd-release-1.0.1
+  cancel-in-progress: false
+
+jobs:
+  test-build-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out exact source revision
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android SDK packages
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | sort | tail -n 1)"
+          test -n "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Set up Gradle Wrapper caching
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Guard immutable release
+        id: release_guard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v1.0.1"
+          ASSET="Ads-Pistolwhipd-1.0.1-debug.apk"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            RELEASE_JSON="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets,body)"
+            if ! echo "$RELEASE_JSON" | jq -e --arg asset "$ASSET" '.assets[] | select(.name == $asset)' >/dev/null; then
+              echo "Release $TAG exists but is missing its expected asset; refusing to modify it."
+              exit 1
+            fi
+            RELEASE_COMMIT="$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)"
+            RECORDED_COMMIT="$(echo "$RELEASE_JSON" | jq -r '.body | capture("Source commit: (?<sha>[0-9a-f]{40})").sha')"
+            if [ "$RELEASE_COMMIT" != "$RECORDED_COMMIT" ]; then
+              echo "Existing release tag does not match its recorded source commit; refusing to modify it."
+              exit 1
+            fi
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run unit tests and assemble debug APK
+        if: steps.release_guard.outputs.exists != 'true'
+        run: ./gradlew --no-daemon clean testDebugUnitTest assembleDebug
+
+      - name: Prepare release APK
+        if: steps.release_guard.outputs.exists != 'true'
+        run: |
+          mkdir -p release
+          cp app/build/outputs/apk/debug/app-debug.apk release/Ads-Pistolwhipd-1.0.1-debug.apk
+          test -s release/Ads-Pistolwhipd-1.0.1-debug.apk
+          sha256sum release/Ads-Pistolwhipd-1.0.1-debug.apk | tee release/SHA256SUMS.txt
+
+      - name: Publish immutable GitHub Release
+        if: steps.release_guard.outputs.exists != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.0.1 \
+            release/Ads-Pistolwhipd-1.0.1-debug.apk \
+            release/SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Ads Pistolwhip'd 1.0.1" \
+            --notes "Phase 1 corrected test release. Fixes Android 14+ Notification access handoff and permission-aware Quick Settings tile state/actions. Debug-signed sideloading APK; not a production release. Install and verify on a physical Android device; user device testing is the physical validation gate. Android persona testing is not part of this project's acceptance process. Source commit: $GITHUB_SHA"
+
+      - name: Verify release tag resolves to build commit
+        if: steps.release_guard.outputs.exists != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RELEASE_COMMIT="$(gh api "repos/$GITHUB_REPOSITORY/commits/v1.0.1" --jq .sha)"
+          test "$RELEASE_COMMIT" = "$GITHUB_SHA"
+
+  stage-chat-attachment:
+    needs: test-build-release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download exact published APK and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p delivery
+          gh release download v1.0.1 --repo "$GITHUB_REPOSITORY" --pattern "Ads-Pistolwhipd-1.0.1-debug.apk" --dir delivery
+          gh release download v1.0.1 --repo "$GITHUB_REPOSITORY" --pattern "SHA256SUMS.txt" --dir delivery
+          EXPECTED="$(awk '{print $1}' delivery/SHA256SUMS.txt)"
+          echo "$EXPECTED  delivery/Ads-Pistolwhipd-1.0.1-debug.apk" | sha256sum --check -
+
+      - name: Stage verified APK for in-chat delivery
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-chat-attachment-v1.0.1
+          path: delivery/Ads-Pistolwhipd-1.0.1-debug.apk
+          if-no-files-found: error
+          retention-days: 7
