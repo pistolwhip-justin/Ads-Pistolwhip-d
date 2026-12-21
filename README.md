@@ -29,13 +29,15 @@ Notification access is **not** listed under the app's ordinary Settings > Apps >
 
 The original **1.0.0 test release has a confirmed Android 14+ defect**: its tile attempts to open Notification access settings through an Android API overload that Android 14 and newer reject. This prevented the permission handoff, which in turn prevented media-session monitoring. Do not treat 1.0.0 as an accepted Phase 1 build.
 
-A code correction is now committed on `main`:
+A correction is committed on `main`:
 - Uses the required `PendingIntent` overload on Android 14+.
 - Uses the platform NotificationManager access check on API 27+, retaining a fallback for API 26.
 - Keeps the tile inactive when Notification access is missing and exposes the access requirement in the tile subtitle.
 - Adds JVM tests for tile enabled/access state combinations.
 
-The correction is **not yet accepted or released**. Build/unit-test CI and Android persona testing must pass first. The mobile persona test repository is [mobile-agent-testers-Pistolwhip'd](https://github.com/pistolwhip-justin/mobile-agent-testers-Pistolwhip-d). Its workflow is present, but its current public-key file still matches the upstream template key and its Actions history has no test runs; the tester setup is therefore not ready to produce decryptable evidence.
+<badge color="success">Build and unit tests passed</badge> The verification workflow [50707115175](https://github.com/pistolwhip-justin/Ads-Pistolwhip-d/actions/runs/50707115175) completed successfully for commit `f19d992718f936a5ea58d10462c65b44e3d6a642`: the JVM unit tests passed, the debug APK assembled, and the APK output check passed.
+
+The correction is **not yet accepted or released**. Android persona testing must pass first. The mobile persona test repository is [mobile-agent-testers-Pistolwhip'd](https://github.com/pistolwhip-justin/mobile-agent-testers-Pistolwhip-d). Its workflow is present, but its current public-key file still matches the upstream template key and its Actions history has no test runs; the tester setup is therefore not ready to produce decryptable evidence.
 
 Track the repair and acceptance evidence in [issue #1](https://github.com/pistolwhip-justin/Ads-Pistolwhip-d/issues/1).
 
