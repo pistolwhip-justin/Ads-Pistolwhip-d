@@ -35,7 +35,7 @@ A correction is committed on `main`:
 - Keeps the tile inactive when Notification access is missing and exposes the access requirement in the tile subtitle.
 - Adds JVM tests for tile enabled/access state combinations.
 
-<badge color="success">Build and unit tests passed</badge> The verification workflow [50707115175](https://github.com/pistolwhip-justin/Ads-Pistolwhip-d/actions/runs/50707115175) completed successfully for commit `f19d992718f936a5ea58d10462c65b44e3d6a642`: the JVM unit tests passed, the debug APK assembled, and the APK output check passed.
+**Build and unit tests passed.** The verification workflow [50707115175](https://github.com/pistolwhip-justin/Ads-Pistolwhip-d/actions/runs/50707115175) completed successfully for commit `f19d992718f936a5ea58d10462c65b44e3d6a642`: the JVM unit tests passed, the debug APK assembled, and the APK output check passed.
 
 The correction is **not yet accepted or released**. Android persona testing must pass first. The mobile persona test repository is [mobile-agent-testers-Pistolwhip'd](https://github.com/pistolwhip-justin/mobile-agent-testers-Pistolwhip-d). Its workflow is present, but its current public-key file still matches the upstream template key and its Actions history has no test runs; the tester setup is therefore not ready to produce decryptable evidence.
 
