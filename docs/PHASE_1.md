@@ -62,7 +62,7 @@ Do not configure or run the mobile-agent-testers workflow for this app, and do n
 1. Implement the focused correction in the existing repository.
 2. Run the JVM unit tests and regression tests.
 3. Run GitHub Actions to build the APK from the exact committed source.
-4. If automated checks pass, publish a new immutable versioned GitHub Release and provide the actual APK attachment, exact direct asset URL, Release page, and checksum.
+4. If automated checks pass, publish a new immutable versioned GitHub Release through its dedicated workflow (1.0.2 uses `.github/workflows/release-1.0.2.yml`) and provide the actual APK attachment, exact direct asset URL, Release page, and checksum.
 5. The user installs the APK on the Samsung Galaxy A17 and exercises the phone-testing checklist in the README.
 6. Record user-reported failures as GitHub issues with the observed device/app context.
 7. Reproduce or characterize each issue, implement a focused fix in a subsequent patch version, add regression tests where practical, rerun automated checks, and provide the next test APK.
