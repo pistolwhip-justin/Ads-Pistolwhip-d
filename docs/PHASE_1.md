@@ -27,6 +27,8 @@ For Android 14/API 34 and newer, `TileService.startActivityAndCollapse(PendingIn
 - A short legitimate media item under 61 seconds will also match by design.
 - The tile is active only when monitoring is enabled **and** Notification access is granted.
 - Notification access is checked through `NotificationManager.isNotificationListenerAccessGranted(ComponentName)` on API 27+ and the compatible secure-setting fallback on API 26.
+- The tile action is selected through a pure tested state rule: missing access requests the special-access screen; otherwise the click enables or disables monitoring.
+- Tile state descriptions and content descriptions communicate enabled, disabled, and access-required states to accessibility services.
 
 ## Reported failure and correction
 
@@ -35,15 +37,20 @@ The 1.0.0 test APK failed on the user's Samsung Galaxy A17 running Android 17:
 - Tile state did not visibly change.
 - Ads were not muted.
 
-The code inspection identified the unsupported Intent overload as the root cause. The permission handoff fix, platform access check, tile state rule, and corresponding JVM state tests have been committed to `main`.
+The code inspection identified the unsupported Intent overload as the confirmed root cause of the failed permission handoff. The repair uses the PendingIntent overload on API 34+, the platform access check on API 27+, and the tested permission-aware tile action/state rules.
 
-**CI verification:** [Run 50707115175](https://github.com/pistolwhip-justin/Ads-Pistolwhip-d/actions/runs/50707115175) completed successfully for commit `f19d992718f936a5ea58d10462c65b44e3d6a642`. The JVM unit-test task, debug APK assembly, and APK-output check all passed. This does not establish persona or physical-device acceptance.
+The code now includes 15 JVM unit tests:
+- 7 advertisement detector cases.
+- 4 permission-aware tile state cases.
+- 4 tile click decision cases.
+
+The latest code and documentation are committed to `main`; the latest CI run is pending. This does not establish persona or physical-device acceptance.
 
 Tracking issue: https://github.com/pistolwhip-justin/Ads-Pistolwhip-d/issues/1
 
 ## Phase 1 acceptance gate
 
-1. CI runs the JVM unit test suite and assembles the debug APK from the committed revision.
+1. CI runs the JVM unit test suite and assembles the debug APK from the exact committed revision.
 2. Android persona tests run through the configured [mobile-agent-testers-Pistolwhip'd](https://github.com/pistolwhip-justin/mobile-agent-testers-Pistolwhip-d) workflow, including permission onboarding, Quick Settings interaction, enabled/disabled states, and error paths.
 3. Persona reports, screenshots, and traces are reviewed. Agent findings remain unverified until reproduced or otherwise confirmed.
 4. Confirmed issues are documented and tracked in GitHub. Fixes are implemented in a new version, with relevant unit and persona tests rerun before the next APK is presented.
@@ -53,7 +60,7 @@ Tracking issue: https://github.com/pistolwhip-justin/Ads-Pistolwhip-d/issues/1
 
 ## Current tester infrastructure readiness
 
-The user's dedicated tester repository exists and contains the upstream agent workflow. However, the committed `results_public.pem` is still the upstream template public key, and its Actions history currently contains no runs. The tester setup has not yet been completed; no persona evidence exists for this app. A project-specific test brief and setup guide have been added to that repository. Do not bypass this gate or present a replacement APK as accepted until the tester repository is configured and a run's evidence is collected and reviewed.
+The user's dedicated tester repository exists and contains the upstream agent workflow. However, the committed `results_public.pem` is still the upstream template public key, and its Actions history currently contains no test runs. The tester setup has not yet been completed; no persona evidence exists for this app. A project-specific test brief and setup guide have been added there. Do not bypass this gate or present a replacement APK as accepted until the tester repository is configured and a run's evidence is collected and reviewed.
 
 ## Known risks / unverified behavior
 
