@@ -12,16 +12,17 @@ This repository contains Ads Pistolwhip'd, a native Android Quick Settings Tile 
 - Keep the Quick Settings tile as the only app control.
 - Update README and phase documentation with every development phase.
 
-## Testing and issue workflow
+## Project-specific testing decision — persona testing excluded
 
-- Before presenting any Phase 1 APK for user testing, run the JVM unit tests and assemble the APK from the exact committed source.
-- Also run the user's configured Android persona testing workflow in https://github.com/pistolwhip-justin/mobile-agent-testers-Pistolwhip-d. This is a required exploratory UI/accessibility/flow testing layer, supplemental to deterministic unit/regression tests.
-- Persona coverage for this app must include the Quick Settings Tile, Notification access special-settings handoff, grant/return/retry path, enabled/disabled tile states, and visible failure states. The app has no launcher screen; the test brief must explicitly navigate Android system UI to reach Quick Settings and Settings.
-- Review persona screenshots and reports. Treat model-generated findings as unverified until reviewed and reproduced or otherwise confirmed.
-- Once a finding is confirmed, document its evidence and automatically create a GitHub issue for it. Keep the issue linked to the relevant test evidence.
-- Resolve confirmed findings in a new version, add regression tests where practical, and rerun all affected unit and persona tests. Never replace or overwrite an already published release.
-- Do not present a replacement APK until all required unit and Android persona tests for the development phase pass. Physical-device-only checks must be clearly identified and cannot be claimed from emulator results.
-- Distinguish CI workflow completion, build success, unit-test success, persona-test success, release publication, installation verification, and physical-device behavior verification.
+The user has explicitly removed Android persona testing from the required development and release process for Ads Pistolwhip'd. This is a project-specific exception to any earlier project instructions that required the mobile-agent-testers persona workflow.
+
+- Do not block this project's development, build, APK delivery, or user testing on mobile-agent-testers setup, persona workflows, persona reports, persona keys, or persona infrastructure.
+- Do not run, configure, or ask the user to configure persona testing as part of this app's acceptance gate.
+- Continue deterministic JVM unit tests, regression tests, CI build verification, and any other directly relevant automated checks.
+- After those checks pass, publish a testable APK through the normal immutable GitHub Release process and provide the verified in-chat APK attachment, direct asset URL, and Release page.
+- The user will install and test the APK on their Samsung Galaxy A17. Treat their device feedback as the primary physical-device evidence. Record each reported issue, reproduce or characterize it where possible, implement focused fixes in a subsequent version, add regression tests where practical, rebuild, and provide the next test APK.
+- Clearly distinguish automated test results from behavior that the user has not yet tested on their phone. Never claim physical-device behavior is verified before the user reports the result.
+- The separate mobile-agent-testers repository and its setup remain independent work and must not be treated as a dependency of this app.
 
 ## Android implementation constraints
 
@@ -38,7 +39,7 @@ This repository contains Ads Pistolwhip'd, a native Android Quick Settings Tile 
 ## Release and documentation
 
 - Use a dedicated, immutable GitHub Actions release workflow for every semantic version.
-- Never overwrite the existing 1.0.0 release or asset. Correct the bug in a new patch version.
+- Never overwrite the existing 1.0.0 release or asset. Correct defects in a new patch version.
 - Deliver APKs through GitHub Releases and as verified in-chat file attachments, with the exact direct asset URL, release page, and SHA-256.
 - Never commit APKs, signing keys, tokens, or secrets.
 - Keep README, Phase 1 validation notes, release notes, and issue status synchronized.
