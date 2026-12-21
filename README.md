@@ -37,7 +37,7 @@ The repair now committed to `main`:
 - Adds explicit state descriptions and content descriptions for accessibility.
 - Includes 15 JVM unit tests covering ad detection, permission-aware tile state, and tile click decisions.
 
-The latest changes are being verified by GitHub Actions. See [the verification workflow](https://github.com/pistolwhip-justin/Ads-Pistolwhip-d/actions/workflows/verify.yml).
+**Build and unit tests passed.** GitHub Actions [verification run 50708593802](https://github.com/pistolwhip-justin/Ads-Pistolwhip-d/actions/runs/50708593802) completed successfully for commit `d01ce1be98adf06761989addbc0cce2abd256024`. The JVM unit-test task passed, the debug APK assembled, and the APK output check passed.
 
 The correction is **not yet accepted or released**. Android persona testing must pass first. The mobile persona test repository is [mobile-agent-testers-Pistolwhip'd](https://github.com/pistolwhip-justin/mobile-agent-testers-Pistolwhip-d). Its workflow is present, but its current public-key file still matches the upstream template key and its Actions history has no test runs; the tester setup is therefore not ready to produce decryptable evidence.
 
