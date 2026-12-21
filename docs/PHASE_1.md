@@ -4,7 +4,7 @@
 
 - Android background monitoring using platform notification-listener/media-session access.
 - A Quick Settings Tile is the only in-app control.
-- Detect a playing media session as an advertisement when its known duration is under 61,000 ms, **or** any string metadata value equals Advertisement (case-insensitive).
+- Detect a playing media session as an advertisement when its known duration is under 61,000 ms, **or** any textual metadata value contains Advertisement (case-insensitive).
 - Mute the shared system media stream while at least one active playing session is classified as an advertisement.
 - Restore the media volume captured immediately before the app first muted it.
 - No app settings screen, dashboard, onboarding flow, or other product UI.
@@ -30,17 +30,24 @@ For Android 14/API 34 and newer, `TileService.startActivityAndCollapse(PendingIn
 - The tile action is selected through a pure tested state rule: missing access requests the special-access screen; otherwise the click enables or disables monitoring.
 - Tile state descriptions and content descriptions communicate enabled, disabled, and access-required states to accessibility services.
 
-## Reported failure and correction
+## Reported failures and corrections
 
-The 1.0.0 test APK failed on the user's Samsung Galaxy A17 (Android 17):
-- Tile tap did not open Notification access settings.
-- Tile state did not visibly change.
-- Advertisement playback was not muted.
+### 1.0.0 — Notification access handoff
 
-The confirmed code-level cause was use of the unsupported `startActivityAndCollapse(Intent)` overload on Android 14+. The repair uses the `PendingIntent` overload on API 34+, the platform access check on API 27+, and tested permission-aware tile action/state rules.
+The original 1.0.0 test APK failed on the user's Samsung Galaxy A17 (Android 17): the tile did not open Notification access settings, did not visibly change state, and advertisement playback was not muted. The confirmed code-level cause was use of the unsupported `startActivityAndCollapse(Intent)` overload on Android 14+. The repair uses the `PendingIntent` overload on API 34+, the platform access check on API 27+, and tested permission-aware tile action/state rules.
 
-The code includes 15 JVM unit tests:
-- 7 advertisement detector cases.
+### 1.0.2 — Spotify composite metadata
+
+During physical-device testing of 1.0.1, the user confirmed that the first round of Spotify ads was muted but a later ad was not. The Spotify notification media player displayed a metadata line similar to:
+
+`Jerry • Advertisement • 2 of 3`
+
+The detector previously required a metadata value to equal `Advertisement` exactly. A composite value containing the marker therefore failed that rule. Version 1.0.2 changes only the metadata comparison to a case-insensitive substring match: any textual metadata value containing `Advertisement` now matches.
+
+**Explicitly unchanged per user direction:** playback-state handling and behavior when metadata is empty or unavailable. The duration threshold and shared media-volume behavior are also unchanged.
+
+The detector suite now contains 9 JVM tests, including regression cases for composite metadata and case-insensitive substring matching. The complete project suite contains 17 JVM tests:
+- 9 advertisement detector cases.
 - 4 permission-aware tile state cases.
 - 4 tile click decision cases.
 
