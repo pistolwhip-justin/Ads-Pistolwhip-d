@@ -1,6 +1,8 @@
 name: Release 1.0.1
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
