@@ -11,7 +11,9 @@
 
 ## Required Android system interaction
 
-Android requires the user to enable the app's Notification access in system settings. The first tile tap opens that system page if access has not yet been granted. This is a platform permission step, not an app settings screen.
+Android requires the user to enable the app's Notification access in system settings. This is special app access, not an ordinary runtime permission listed under Settings > Apps > Permissions. The first tile tap opens Android's Notification access special-access screen if access is missing. After granting access, the user returns to Quick Settings and taps the tile to enable monitoring.
+
+For Android 14/API 34 and newer, `TileService.startActivityAndCollapse(PendingIntent)` is required. The `Intent` overload is unsupported and throws `UnsupportedOperationException`.
 
 ## Technical decisions
 
@@ -23,14 +25,33 @@ Android requires the user to enable the app's Notification access in system sett
 - Media session callbacks reevaluate metadata and playback-state changes.
 - The system media stream is shared. Simultaneous playback is also muted, as explicitly approved by the user.
 - A short legitimate media item under 61 seconds will also match by design.
+- The tile is active only when monitoring is enabled **and** Notification access is granted.
+- Notification access is checked through `NotificationManager.isNotificationListenerAccessGranted(ComponentName)` on API 27+ and the compatible secure-setting fallback on API 26.
+
+## Reported failure and correction
+
+The 1.0.0 test APK failed on the user's Samsung Galaxy A17 running Android 17:
+- Tile tap did not open Notification access settings.
+- Tile state did not visibly change.
+- Ads were not muted.
+
+The code inspection identified the unsupported Intent overload as the root cause. The permission handoff fix, platform access check, tile state rule, and corresponding JVM state tests have been committed to `main`. These changes remain unaccepted until CI and persona testing complete; the original 1.0.0 release is immutable and is not replaced.
+
+Tracking issue: https://github.com/pistolwhip-justin/Ads-Pistolwhip-d/issues/1
 
 ## Phase 1 acceptance gate
 
 1. CI runs the JVM unit test suite and assembles the debug APK from the committed revision.
-2. APK is published to the immutable versioned GitHub Release with the release tag pointing to the exact source commit.
-3. APK package and system-visible label are checked from the built artifact.
-4. On-device checks remain required for installation, Quick Settings tile addition/toggle, notification-access grant, detection against representative players, mute/restore behavior, and disable/restore behavior.
-5. README accurately reports what CI verified and what remains device-only.
+2. Android persona tests run through the configured [mobile-agent-testers-Pistolwhip'd](https://github.com/pistolwhip-justin/mobile-agent-testers-Pistolwhip-d) workflow, including permission onboarding, Quick Settings interaction, enabled/disabled states, and error paths.
+3. Persona reports, screenshots, and traces are reviewed. Agent findings remain unverified until reproduced or otherwise confirmed.
+4. Confirmed issues are documented and tracked in GitHub. Fixes are implemented in a new version, with relevant unit and persona tests rerun before the next APK is presented.
+5. APK is published to an immutable versioned GitHub Release only after the automated and persona gates pass; tag/source commit, asset, and checksum are verified.
+6. Physical-device checks cover installation, Samsung One UI tile addition/toggle, Notification access grant, representative player metadata, mute/restore, and disable/restore. CI/persona success does not replace these device checks.
+7. README accurately reports what CI and persona tests verified and what remains device-only.
+
+## Current tester infrastructure readiness
+
+The user's dedicated tester repository exists and contains the upstream agent workflow. However, the committed `results_public.pem` is still the upstream template public key, and its Actions history currently contains no runs. The tester setup has not yet been completed; no persona evidence exists for this app. Do not bypass this gate or present a replacement APK as accepted until the tester repository is configured and a run's evidence is collected and reviewed.
 
 ## Known risks / unverified behavior
 
