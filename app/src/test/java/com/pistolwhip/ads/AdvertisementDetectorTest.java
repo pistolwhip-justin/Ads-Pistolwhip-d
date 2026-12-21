@@ -35,6 +35,18 @@ public class AdvertisementDetectorTest {
     }
 
     @Test
+    public void compositeMetadataContainingAdvertisementMatches() {
+        assertTrue(AdvertisementDetector.isAdvertisement(-1L,
+                Arrays.asList("Jerry", "Jerry • Advertisement • 2 of 3")));
+    }
+
+    @Test
+    public void advertisementSubstringMatchesRegardlessOfCase() {
+        assertTrue(AdvertisementDetector.isAdvertisement(-1L,
+                Collections.singletonList("Sponsored ADVERTISEMENT content")));
+    }
+
+    @Test
     public void unrelatedMetadataDoesNotMatch() {
         assertFalse(AdvertisementDetector.isAdvertisement(-1L,
                 Arrays.asList("A track", "An artist", "A podcast")));
