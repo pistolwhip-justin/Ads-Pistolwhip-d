@@ -23,7 +23,7 @@ When no active playing session matches, the previous media volume is restored. T
 4. Enable **Ads Pistolwhip'd** there, return to Quick Settings, and tap the tile to turn monitoring on.
 5. Tap the tile again to turn monitoring off.
 
-Notification access is required by Android to read active media-session metadata. The app does not request access to message contents or post notifications; its notification-listener component is used only to obtain media-session access.
+Android's Notification access is a broad system permission that can expose notification content to a listener. This app uses the listener connection to obtain active media sessions and refresh session state; its implementation does not inspect notification text, store notifications, or forward them.
 
 ## 📦 Latest test release
 
