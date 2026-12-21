@@ -21,21 +21,23 @@ When no active playing session matches, the previous media volume is restored. T
 2. Add **Mute Ads** to Android Quick Settings (edit the tile layout).
 3. Tap the tile. If Notification access is missing, the tile opens Android's **Notification access** special-access screen.
 4. Enable **Ads Pistolwhip'd** in that screen, return to Quick Settings, and tap the tile again to enable monitoring.
-5. Tap the tile again to turn monitoring off.
+5. Tap it again to turn monitoring off.
 
 Notification access is **not** listed under the app's ordinary Settings > Apps > Permissions page. It is a separate special-access setting. The app uses the listener connection to obtain active media sessions and refresh session state; it does not inspect notification text, store notifications, or forward them.
 
 ## 🚧 Current test status
 
-The original **1.0.0 test release has a confirmed Android 14+ defect**: its tile attempts to open Notification access settings through an Android API overload that Android 14 and newer reject. This prevented the permission handoff, which in turn prevented media-session monitoring. Do not treat 1.0.0 as an accepted Phase 1 build.
+The original **1.0.0 test release has a confirmed Android 14+ defect**: its tile attempted to open Notification access settings through an API overload that Android 14 and newer reject. This prevented the permission handoff, which in turn prevented media-session monitoring. Do not treat 1.0.0 as an accepted Phase 1 build.
 
-A correction is committed on `main`:
-- Uses the required `PendingIntent` overload on Android 14+.
-- Uses the platform NotificationManager access check on API 27+, retaining a fallback for API 26.
-- Keeps the tile inactive when Notification access is missing and exposes the access requirement in the tile subtitle.
-- Adds JVM tests for tile enabled/access state combinations.
+The repair now committed to `main`:
+- Uses `TileService.startActivityAndCollapse(PendingIntent)` on Android 14+.
+- Uses `NotificationManager.isNotificationListenerAccessGranted(ComponentName)` on API 27+, retaining a compatible fallback for API 26.
+- Separates the tile's three possible click actions (request access, enable, disable) into a tested decision rule.
+- Keeps the tile inactive when Notification access is missing.
+- Adds explicit state descriptions and content descriptions for accessibility.
+- Includes 15 JVM unit tests covering ad detection, permission-aware tile state, and tile click decisions.
 
-**Build and unit tests passed.** The verification workflow [50707115175](https://github.com/pistolwhip-justin/Ads-Pistolwhip-d/actions/runs/50707115175) completed successfully for commit `f19d992718f936a5ea58d10462c65b44e3d6a642`: the JVM unit tests passed, the debug APK assembled, and the APK output check passed.
+The latest changes are being verified by GitHub Actions. See [the verification workflow](https://github.com/pistolwhip-justin/Ads-Pistolwhip-d/actions/workflows/verify.yml).
 
 The correction is **not yet accepted or released**. Android persona testing must pass first. The mobile persona test repository is [mobile-agent-testers-Pistolwhip'd](https://github.com/pistolwhip-justin/mobile-agent-testers-Pistolwhip-d). Its workflow is present, but its current public-key file still matches the upstream template key and its Actions history has no test runs; the tester setup is therefore not ready to produce decryptable evidence.
 
@@ -45,13 +47,13 @@ Track the repair and acceptance evidence in [issue #1](https://github.com/pistol
 
 A replacement APK is not ready for user testing until all of the following are complete:
 
-- JVM unit tests pass and the debug APK assembles from the committed revision.
+- JVM unit tests pass and the debug APK assembles from the exact committed revision.
 - Android persona tests exercise permission onboarding, tile enable/disable state, and the app's system-level flow; reports and screenshots are reviewed.
 - Confirmed findings are documented and tracked as GitHub issues; fixes are implemented in a subsequent version and the relevant tests are rerun.
 - The exact release tag, APK asset, checksum, and source commit are verified.
 - Physical-device checks cover installation, Samsung One UI tile behavior, Notification access grant, representative player metadata, mute/restore, and disable/restore.
 
-CI and emulator/persona results do not replace physical Samsung device verification. No replacement APK has been published for this repair yet.
+CI and emulator/persona results do not replace physical Samsung device verification. No replacement APK has been published for this repair.
 
 ## 🏗️ Build and test
 
@@ -69,9 +71,11 @@ The `.github/workflows/verify.yml` workflow runs unit tests and assembles a debu
         AdMuteTileService.java
         AdvertisementDetector.java
         NotificationAccess.java
+        TileAction.java
         TileState.java
       src/test/java/com/pistolwhip/ads/
         AdvertisementDetectorTest.java
+        TileActionTest.java
         TileStateTest.java
     .github/workflows/
       verify.yml
@@ -93,4 +97,4 @@ This repository is developed as an independent Android utility. No upstream proj
 
 ---
 
-Last updated: 2026-12-21
+Last updated: 2026-12-20
