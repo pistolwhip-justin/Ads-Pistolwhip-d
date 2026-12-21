@@ -93,3 +93,25 @@ jobs:
         run: |
           RELEASE_COMMIT="$(gh api "repos/$GITHUB_REPOSITORY/commits/v1.0.0" --jq .sha)"
           test "$RELEASE_COMMIT" = "$GITHUB_SHA"
+
+  stage-chat-attachment:
+    needs: test-build-release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download exact published APK and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p delivery
+          gh release download v1.0.0 --repo "$GITHUB_REPOSITORY" --pattern "Ads-Pistolwhipd-1.0.0-debug.apk" --dir delivery
+          gh release download v1.0.0 --repo "$GITHUB_REPOSITORY" --pattern "SHA256SUMS.txt" --dir delivery
+          EXPECTED="$(awk '{print $1}' delivery/SHA256SUMS.txt)"
+          echo "$EXPECTED  delivery/Ads-Pistolwhipd-1.0.0-debug.apk" | sha256sum --check -
+
+      - name: Stage verified APK for in-chat delivery
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-chat-attachment-v1.0.0
+          path: delivery/Ads-Pistolwhipd-1.0.0-debug.apk
+          if-no-files-found: error
+          retention-days: 7

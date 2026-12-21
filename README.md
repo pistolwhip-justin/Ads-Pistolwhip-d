@@ -25,6 +25,12 @@ When no active playing session matches, the previous media volume is restored. T
 
 Notification access is required by Android to read active media-session metadata. The app does not request access to message contents or post notifications; its notification-listener component is used only to obtain media-session access.
 
+## 📦 Latest test release
+
+[Ads Pistolwhip'd 1.0.0 — GitHub Release](https://github.com/pistolwhip-justin/Ads-Pistolwhip-d/releases/tag/v1.0.0) · [Direct APK download](https://github.com/pistolwhip-justin/Ads-Pistolwhip-d/releases/download/v1.0.0/Ads-Pistolwhipd-1.0.0-debug.apk)
+
+CI verified that the JVM unit tests passed, the debug APK assembled, and the release tag points to the exact source commit used for the build. The APK is debug-signed for sideloaded testing.
+
 ## 🧪 Phase 1 status
 
 Implemented in Phase 1:
@@ -34,7 +40,7 @@ Implemented in Phase 1:
 - Temporary system media-stream mute and restoration.
 - Automated unit tests for advertisement matching.
 
-Not yet verified in CI/release: physical-device installation, Samsung One UI tile behavior, real player metadata coverage, and volume restoration across process/device lifecycle events. These remain device acceptance checks and are not implied by a successful build.
+Still requiring physical-device verification: installation, Samsung One UI tile behavior, real player metadata coverage, and volume restoration across process/device lifecycle events. CI success does not prove these device behaviors.
 
 ## 🏗️ Build and test
 
